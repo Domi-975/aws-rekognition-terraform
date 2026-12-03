@@ -1,0 +1,52 @@
+# Archivos ZIP generados automáticamente
+*.zip
+lambda/*.zip
+
+# Carpeta de build
+build/
+
+# Archivos de Terraform
+.terraform/
+.terraform.lock.hcl
+terraform.tfstate*
+*.tfplan
+*.tfvars
+*.tfvars.json
+*.backup
+crash.log
+crash.*.log
+
+# Archivos de AWS
+.aws/
+
+# Secretos y credenciales
+.env
+.env.*
+*.pem
+*.key
+credentials
+*.csv
+
+# Archivos de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+
+# Node
+node_modules/
+dist/
+
+# Archivos de IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db 
