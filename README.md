@@ -18,21 +18,7 @@ A serverless, event-driven application that analyzes images and videos with **Am
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    U[User] --> F[Frontend]
-    F -->|POST /upload| API[API Gateway]
-    API --> LU[Lambda Upload]
-    LU -->|input/| S3[(Amazon S3)]
-    S3 -->|event on input/| LP[Lambda Process]
-    LP <-->|image: detect_labels| R[Amazon Rekognition]
-    LP -->|output/| S3
-    LP -.->|video: start_label_detection| R
-    R -.->|job finished| SNS[Amazon SNS]
-    SNS --> LR[Lambda Result]
-    LR -->|output-video/| S3
-    F -.->|polls the JSON result| S3
-```
+![Architecture diagram](docs/architecture.png)
 
 | Service | Role in the project |
 |---|---|
@@ -72,7 +58,7 @@ flowchart LR
 - **Rekognition publishes to SNS, not the Lambda.** That is why a dedicated IAM role exists for Rekognition, and why Lambda Process needs `iam:PassRole` to hand that role over.
 - **JSON results.** Rekognition already returns structured data (labels, confidence, bounding boxes), and the browser can read JSON natively.
 
-> The original course diagram draws an arrow from Lambda Process to SNS. In reality, Lambda Process only starts the job and Rekognition is the one that publishes to SNS. The diagram above reflects that.
+> **Note:** Lambda Process only starts the video job. It is Rekognition that publishes to SNS when the job finishes (the orange arrow).
 
 ---
 
