@@ -6,4 +6,4 @@ variable "bucket_name" {
 variable "rekognition_role_arn" {
   description = "ARN del rol de Rekognition SNS"
   type        = string
-} 
+}

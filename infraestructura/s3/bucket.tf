@@ -1,5 +1,5 @@
 resource "aws_s3_bucket" "images" {
-  bucket = "reconocimiento-ia-bucket-${random_id.bucket_id.hex}"
+  bucket        = "reconocimiento-ia-bucket-${random_id.bucket_id.hex}"
   force_destroy = true
 }
 
@@ -24,7 +24,7 @@ resource "aws_s3_bucket_cors_configuration" "images" {
 }
 
 resource "aws_s3_bucket_policy" "public_output_and_video_folder" {
-  bucket = aws_s3_bucket.images.id
+  bucket     = aws_s3_bucket.images.id
   depends_on = [aws_s3_bucket_public_access_block.images]
 
   policy = jsonencode({

@@ -34,21 +34,21 @@ module "sns" {
 }
 
 module "iam" {
-  source = "./iam"
+  source               = "./iam"
   rekognition_role_arn = module.sns.rekognition_role_arn
-  bucket_name = module.s3.bucket_name
+  bucket_name          = module.s3.bucket_name
 }
 
 module "api_gateway" {
-  source = "./api_gateway"
+  source            = "./api_gateway"
   lambda_invoke_arn = aws_lambda_function.lambda_upload.invoke_arn
 }
 resource "aws_lambda_function" "lambda_upload" {
-  function_name = "lambda-upload"
-  role          = module.iam.lambda_exec_role_arn
-  handler       = "index_upload.handler"
-  runtime       = "python3.12"
-  filename      = data.archive_file.lambda_upload_zip.output_path
+  function_name    = "lambda-upload"
+  role             = module.iam.lambda_exec_role_arn
+  handler          = "index_upload.handler"
+  runtime          = "python3.12"
+  filename         = data.archive_file.lambda_upload_zip.output_path
   source_code_hash = data.archive_file.lambda_upload_zip.output_base64sha256
 
   environment {
@@ -59,18 +59,18 @@ resource "aws_lambda_function" "lambda_upload" {
 }
 
 resource "aws_lambda_function" "lambda_process" {
-  function_name = "lambda-process"
-  role          = module.iam.lambda_exec_role_arn
-  handler       = "index_process.handler"
-  runtime       = "python3.12"
-  filename      = data.archive_file.lambda_process_zip.output_path
+  function_name    = "lambda-process"
+  role             = module.iam.lambda_exec_role_arn
+  handler          = "index_process.handler"
+  runtime          = "python3.12"
+  filename         = data.archive_file.lambda_process_zip.output_path
   source_code_hash = data.archive_file.lambda_process_zip.output_base64sha256
 
   environment {
     variables = {
-      BUCKET_NAME           = module.s3.bucket_name
-      SNS_TOPIC_ARN         = module.sns.sns_topic_arn
-      REKOGNITION_ROLE_ARN  = module.sns.rekognition_role_arn
+      BUCKET_NAME          = module.s3.bucket_name
+      SNS_TOPIC_ARN        = module.sns.sns_topic_arn
+      REKOGNITION_ROLE_ARN = module.sns.rekognition_role_arn
     }
   }
 }
@@ -104,13 +104,13 @@ resource "aws_lambda_permission" "allow_api_gateway" {
 }
 
 resource "aws_lambda_function" "lambda_video_result" {
-  function_name = "lambda-video-result"
-  role          = module.iam.lambda_exec_role_arn
-  handler       = "index_video_result.handler"
-  runtime       = "python3.12"
-  filename      = data.archive_file.lambda_video_result_zip.output_path
+  function_name    = "lambda-video-result"
+  role             = module.iam.lambda_exec_role_arn
+  handler          = "index_video_result.handler"
+  runtime          = "python3.12"
+  filename         = data.archive_file.lambda_video_result_zip.output_path
   source_code_hash = data.archive_file.lambda_video_result_zip.output_base64sha256
-  timeout = 30
+  timeout          = 30
 
   environment {
     variables = {
