@@ -256,11 +256,42 @@ All taken from my own deployment in `us-east-1`.
 
 ![Frontend video result](docs/screenshots/frontend-video-result.JPG)
 
-### 5. Cleanup
+### 5. Least-privilege IAM (after the improvement)
+
+**IAM role of the Lambdas: no `FullAccess` policies, only the custom ones**
+
+![IAM least privilege](docs/screenshots/iam-least-privilege.JPG)
+
+**`output-video/` after redeploying with the new permissions**
+
+![S3 output-video after least privilege](docs/screenshots/output-video-least-privilege.JPG)
+
+**Lambda Result: video job `SUCCEEDED` and result saved, with no `AccessDenied`**
+
+![CloudWatch video result after least privilege](docs/screenshots/cloudwatch-video-result-least-privilege.JPG)
+
+### 6. Cleanup
 
 **`terraform destroy`: 30 resources destroyed**
 
 ![terraform destroy](docs/screenshots/terraform-destroy.JPG)
+
+---
+
+## Security improvement: least-privilege IAM
+
+The course version attached `AmazonS3FullAccess` and `AmazonRekognitionFullAccess` to the role shared by the three Lambdas. After the first successful deployment I replaced them with custom policies that only allow what the code really does:
+
+| Before | After |
+|---|---|
+| `AmazonS3FullAccess` (every action on every bucket) | `s3:GetObject` on `input/*` and `s3:PutObject` on `input/*`, `output/*` and `output-video/*`, only in this bucket |
+| `AmazonRekognitionFullAccess` | Only `DetectLabels`, `StartLabelDetection` and `GetLabelDetection` |
+
+How I decided what to allow: I read the three Lambda functions and listed every AWS call they make. Rekognition reads the file from S3 using the Lambda's own permissions, so `GetObject` on `input/*` is needed.
+
+One thing I caught: the original `rekognition-video-policy` did not include `DetectLabels` (used for images). It only worked because the `FullAccess` policy covered it. If I had removed `FullAccess` without adding it, image analysis would have broken.
+
+I redeployed, analyzed an image and a video, and both worked (see the screenshots in section 5 of the evidence). Rekognition actions use `Resource = "*"` because they do not support resource-level restrictions.
 
 ---
 
@@ -308,7 +339,7 @@ All taken from my own deployment in `us-east-1`.
 
 **Security**
 
-- Replace `AmazonS3FullAccess` and `AmazonRekognitionFullAccess` with **least-privilege** policies (only `GetObject`/`PutObject` on this bucket and the Rekognition actions that are used).
+
 - The result prefixes are publicly readable and the policy rules overlap. Restrict them (for example pre-signed URLs or CloudFront).
 - CORS allows `*` on the bucket and on the API. Restrict it to the frontend domain.
 
@@ -333,6 +364,8 @@ terraform destroy
 ```
 
 Expected result: `Destroy complete! Resources: 30 destroyed.`
+
+> **Note:** the CloudWatch log groups of the Lambdas are created by AWS, not by Terraform, so `terraform destroy` does not remove them. Delete them manually in the console if you want a clean account.
 
 ---
 
