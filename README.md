@@ -293,6 +293,8 @@ One thing I caught: the original `rekognition-video-policy` did not include `Det
 
 I redeployed, analyzed an image and a video, and both worked (see the screenshots in section 5 of the evidence). Rekognition actions use `Resource = "*"` because they do not support resource-level restrictions.
 
+**Limitation:** the three Lambdas still share one IAM role, so that role holds the combined permissions of all of them. For example, Lambda Upload could technically call Rekognition even though its code never does. A next step is one role per Lambda.
+
 ---
 
 ## Problems and solutions
@@ -339,7 +341,7 @@ I redeployed, analyzed an image and a video, and both worked (see the screenshot
 
 **Security**
 
-
+- **Today the three Lambdas share one IAM role.** Next step: replace it with one role per Lambda, so each function only gets the permissions it needs (Upload: `PutObject` on `input/`; Result: `GetLabelDetection` and `PutObject` on `output-video/`).
 - The result prefixes are publicly readable and the policy rules overlap. Restrict them (for example pre-signed URLs or CloudFront).
 - CORS allows `*` on the bucket and on the API. Restrict it to the frontend domain.
 
